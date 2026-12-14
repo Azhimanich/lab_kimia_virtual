@@ -7,6 +7,11 @@ const P = {
   scene: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 15h18"/>',
   buret: '<path d="M10 2h4v13l-1 2v3h-2v-3l-1-2z"/><path d="M10 6h2M10 9h2M10 12h2"/>',
   flask: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/>',
+  // Glassware for the module tiles
+  erlenmeyer: '<path d="M9.2 2.8h5.6"/><path d="M10 2.8v6.4l-4.9 9.1A1.8 1.8 0 006.7 21h10.6a1.8 1.8 0 001.6-2.7L14 9.2V2.8"/><path d="M7.2 15.2h9.6"/><path d="M10 6h1.6"/>',
+  volflask: '<path d="M10.4 2h3.2"/><path d="M11 2v7.6a6.4 6.4 0 102 0V2"/><path d="M10.4 5.4h3.2"/><path d="M5.9 16.8h12.2"/>',
+  beaker: '<path d="M4 3.5h14.5"/><path d="M4 3.5l2 1.6v13.9a2 2 0 002 2h8.5a2 2 0 002-2V3.5"/><path d="M6 13.5h12.5"/><path d="M10.5 7.5h3M10.5 10.5h2"/>',
+  hammer: '<path d="M11 6.6L14.6 3l6.4 6.4-3.6 3.6z"/><path d="M13.7 9.5L4.4 18.8a1.5 1.5 0 002.1 2.1l9.3-9.3"/>',
   fill: '<path d="M7 3h6v5l3 2v11H4V10l3-2z"/><path d="M4 14h12"/><path d="M19 4v7m-2.5-2.5L19 11l2.5-2.5"/>',
   pipette: '<path d="M14 4l6 6M16 6l-9.5 9.5L5 19l-1 1 1-1 3.5-1.5L18 8"/><path d="M12 8l4 4"/>',
   indicator: '<path d="M10 2h4v4l2 2v3H8V8l2-2z"/><path d="M12 15c-1.5 2-2.5 3.3-2.5 4.5a2.5 2.5 0 005 0c0-1.2-1-2.5-2.5-4.5z"/>',

@@ -11,14 +11,14 @@ import { icon } from './ui/icons.js';
 
 // Module tiles. Colours are start → end of each card's gradient.
 const MODULES = [
-  { id: 'asam-basa', kind: 'titrasi', icon: 'titration', from: '#FE95B6', to: '#FF5287', lines: ['HCl · CH₃COOH', 'NaOH · NH₃'], meta: '4 indikator' },
-  { id: 'redoks', kind: 'titrasi', icon: 'redox', from: '#6F72CA', to: '#1E1466', lines: ['Fe²⁺ dengan', 'KMnO₄ 0,02 M'], meta: 'autoindikator' },
-  { id: 'kompleksometri', kind: 'titrasi', icon: 'complex', from: '#738AE6', to: '#5C5EDD', lines: ['Kesadahan air', 'EDTA · EBT'], meta: 'pH 10' },
+  { id: 'asam-basa', kind: 'titrasi', icon: 'erlenmeyer', from: '#A98BD6', to: '#7656B8', lines: ['HCl · CH₃COOH', 'NaOH · NH₃'], meta: '4 indikator' },
+  { id: 'redoks', kind: 'titrasi', icon: 'volflask', from: '#7B7FCB', to: '#3F3A8C', lines: ['Fe²⁺ dengan', 'KMnO₄ 0,02 M'], meta: 'autoindikator' },
+  { id: 'kompleksometri', kind: 'titrasi', icon: 'beaker', from: '#8EA3D8', to: '#5A6FB4', lines: ['Kesadahan air', 'EDTA · EBT'], meta: 'pH 10' },
 ];
 const SOON = [
-  { title: 'Spektrofotometri UV-Vis', icon: 'spectro', text: 'Kurva kalibrasi dan hukum Lambert-Beer' },
-  { title: 'Gravimetri', icon: 'balance', text: 'Pengendapan, pemijaran, bobot tetap' },
-  { title: 'Analisis Kualitatif', icon: 'tube', text: 'Uji kation dan anion' },
+  { title: 'Spektrofotometri UV-Vis', icon: 'hammer', text: 'Kurva kalibrasi dan hukum Lambert-Beer' },
+  { title: 'Gravimetri', icon: 'hammer', text: 'Pengendapan, pemijaran, bobot tetap' },
+  { title: 'Analisis Kualitatif', icon: 'hammer', text: 'Uji kation dan anion' },
 ];
 const SHORT = { 'asam-basa': 'Asam-Basa', redoks: 'Redoks', kompleksometri: 'Kompleksometri' };
 
@@ -56,8 +56,8 @@ function summaryCard() {
     return `<article class="card hero-card">
       <div class="hc-main">
         <div class="hc-rows">
-          <div class="hc-row"><span class="bar" style="--c:#87A0E5"></span><div><small>Praktikum terakhir</small><b>Belum ada</b></div></div>
-          <div class="hc-row"><span class="bar" style="--c:#F56E98"></span><div><small>Ulangan selesai</small><b>0</b></div></div>
+          <div class="hc-row"><span class="bar" style="--c:#8C9EE0"></span><div><small>Praktikum terakhir</small><b>Belum ada</b></div></div>
+          <div class="hc-row"><span class="bar" style="--c:#B39AD9"></span><div><small>Ulangan selesai</small><b>0</b></div></div>
         </div>
         ${ring(0, target(level), '0', `dari ${target(level)}<br>ulangan`)}
       </div>
@@ -76,15 +76,15 @@ function summaryCard() {
   return `<article class="card hero-card">
     <div class="hc-main">
       <div class="hc-rows">
-        <div class="hc-row"><span class="bar" style="--c:#87A0E5"></span><div><small>Praktikum terakhir</small><b>${esc(SHORT[s.sysId])}</b><em>${esc(an.name)} (${an.formula})</em></div></div>
-        <div class="hc-row"><span class="bar" style="--c:#F56E98"></span><div><small>Rata-rata konsentrasi</small><b>${Cs.length ? fmtN(m, 4) + ' M' : '—'}</b><em>${Cs.length ? esc(sys.report(an, m)) : 'belum ada ulangan'}</em></div></div>
+        <div class="hc-row"><span class="bar" style="--c:#8C9EE0"></span><div><small>Praktikum terakhir</small><b>${esc(SHORT[s.sysId])}</b><em>${esc(an.name)} (${an.formula})</em></div></div>
+        <div class="hc-row"><span class="bar" style="--c:#B39AD9"></span><div><small>Rata-rata konsentrasi</small><b>${Cs.length ? fmtN(m, 4) + ' M' : '—'}</b><em>${Cs.length ? esc(sys.report(an, m)) : 'belum ada ulangan'}</em></div></div>
       </div>
       ${ring(T.length, tg, `${T.length}`, `dari ${tg}<br>ulangan`)}
     </div>
     <div class="hc-stats">
-      <div><small>Presisi</small><b>${Number.isFinite(rsd) ? fmtN(rsd, 2) + '%' : '—'}</b><span class="mini" style="--w:${Number.isFinite(rsd) ? Math.max(8, 100 - rsd * 40) : 0}%;--c:#87A0E5"></span><em>%RSD</em></div>
-      <div><small>Indikator</small><b>${ind ? esc(ind.name.match(/\((.+)\)/)?.[1] || ind.name) : sys.needsIndicator ? 'EBT' : 'Auto'}</b><span class="mini" style="--w:70%;--c:#F56E98"></span><em>${ind ? `pH ${fmtN(ind.range[0], 1)}–${fmtN(ind.range[1], 1)}` : 'tanpa indikator'}</em></div>
-      <div><small>Tingkat</small><b>${esc(LEVELS[s.lv].name.replace('Siswa ', ''))}</b><span class="mini" style="--w:${(T.length / tg) * 100}%;--c:#F1B440"></span><em>${Math.min(T.length, tg)}/${tg} target</em></div>
+      <div><small>Presisi</small><b>${Number.isFinite(rsd) ? fmtN(rsd, 2) + '%' : '—'}</b><span class="mini" style="--w:${Number.isFinite(rsd) ? Math.max(8, 100 - rsd * 40) : 0}%;--c:#8C9EE0"></span><em>%RSD</em></div>
+      <div><small>Indikator</small><b>${ind ? esc(ind.name.match(/\((.+)\)/)?.[1] || ind.name) : sys.needsIndicator ? 'EBT' : 'Auto'}</b><span class="mini" style="--w:70%;--c:#B39AD9"></span><em>${ind ? `pH ${fmtN(ind.range[0], 1)}–${fmtN(ind.range[1], 1)}` : 'tanpa indikator'}</em></div>
+      <div><small>Tingkat</small><b>${esc(LEVELS[s.lv].name.replace('Siswa ', ''))}</b><span class="mini" style="--w:${(T.length / tg) * 100}%;--c:#9FB4D6"></span><em>${Math.min(T.length, tg)}/${tg} target</em></div>
     </div>
     <div class="hc-foot"><span></span><a class="btn btn-primary" href="#/titrasi/${s.sysId}">Lanjutkan ${icon('back', 16).replace('class="ico"', 'class="ico flip"')}</a></div>
   </article>`;
@@ -94,7 +94,7 @@ function moduleTile(m) {
   const sys = SYSTEMS[m.id];
   const n = (load(`titrasi:${level}:${m.id}`, null)?.trials || []).length;
   return `<a class="tile" href="#/${m.kind}/${m.id}" style="--from:${m.from};--to:${m.to}">
-    <span class="tile-bubble">${icon(m.icon, 26)}</span>
+    <span class="tile-bubble">${icon(m.icon, 32)}</span>
     <div class="tile-body">
       <h3>${esc(SHORT[m.id])}</h3>
       <p>${m.lines.map(esc).join('<br>')}</p>
@@ -215,7 +215,7 @@ function renderHome(tab) {
     <main class="content">${body}</main>
     <nav class="bottombar" aria-label="Navigasi">
       ${TABS.slice(0, 2).map(t => `<a href="#/${t.id}" class="${t.id === (tab || '') ? 'on' : ''}">${icon(t.icon, 22)}<span>${t.label}</span></a>`).join('')}
-      <a class="fab" href="${fabHref}" aria-label="Mulai praktikum">${icon('flask', 26)}</a>
+      <a class="fab" href="${fabHref}" aria-label="Mulai praktikum">${icon('erlenmeyer', 26)}</a>
       <a href="#/bantuan" class="${tab === 'bantuan' ? 'on' : ''}">${icon('help', 22)}<span>Bantuan</span></a>
       <a href="${fabHref}">${icon('titration', 22)}<span>Lab</span></a>
     </nav>
