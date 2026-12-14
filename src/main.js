@@ -213,6 +213,7 @@ function renderHome(tab) {
       </div>
     </div>
     <main class="content">${body}</main>
+    <footer class="buildinfo">LaVi · versi <b>${esc(__APP_COMMIT__)}</b> · dibangun ${esc(new Date(__APP_BUILT__).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))}</footer>
     <nav class="bottombar" aria-label="Navigasi">
       ${TABS.slice(0, 2).map(t => `<a href="#/${t.id}" class="${t.id === (tab || '') ? 'on' : ''}">${icon(t.icon, 22)}<span>${t.label}</span></a>`).join('')}
       <a class="fab" href="${fabHref}" aria-label="Mulai praktikum">${icon('erlenmeyer', 26)}</a>
