@@ -1,0 +1,38 @@
+// Line icons (24×24, stroke) used by the toolbars. Monochrome, inherit currentColor.
+const P = {
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+  view2d: '<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 15l5-5 4 4 3-3 4 4"/>',
+  view3d: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
+  scene: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 15h18"/>',
+  buret: '<path d="M10 2h4v13l-1 2v3h-2v-3l-1-2z"/><path d="M10 6h2M10 9h2M10 12h2"/>',
+  flask: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/>',
+  fill: '<path d="M7 3h6v5l3 2v11H4V10l3-2z"/><path d="M4 14h12"/><path d="M19 4v7m-2.5-2.5L19 11l2.5-2.5"/>',
+  pipette: '<path d="M14 4l6 6M16 6l-9.5 9.5L5 19l-1 1 1-1 3.5-1.5L18 8"/><path d="M12 8l4 4"/>',
+  indicator: '<path d="M10 2h4v4l2 2v3H8V8l2-2z"/><path d="M12 15c-1.5 2-2.5 3.3-2.5 4.5a2.5 2.5 0 005 0c0-1.2-1-2.5-2.5-4.5z"/>',
+  read: '<circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L20 20"/><path d="M7 10h6M10 8v4"/>',
+  record: '<path d="M5 21V4h11l-2 4 2 4H5"/>',
+  closed: '<circle cx="12" cy="12" r="8"/><path d="M6 12h12"/>',
+  drop: '<path d="M12 4c-3 4-5 6.7-5 9a5 5 0 0010 0c0-2.3-2-5-5-9z"/>',
+  slow: '<path d="M8 4c-2 2.7-3 4.4-3 6a3 3 0 006 0c0-1.6-1-3.3-3-6zM16 11c-2 2.7-3 4.4-3 6a3 3 0 006 0c0-1.6-1-3.3-3-6z"/>',
+  fast: '<path d="M12 2v14"/><path d="M9 2v10M15 2v10"/><path d="M12 16c-2.5 2-3 3-3 4a3 3 0 006 0c0-1-.5-2-3-4z"/>',
+  one: '<path d="M12 5c-3 4-5 6.7-5 9a5 5 0 0010 0c0-2.3-2-5-5-9z"/><path d="M11 11l1.5-1v6"/>',
+  half: '<path d="M12 5c-3 4-5 6.7-5 9a5 5 0 0010 0c0-2.3-2-5-5-9z"/><path d="M12 5v14" /><path d="M12 9c1.6 2 3 3.6 3 5a3 3 0 01-3 3z" fill="currentColor" stroke="none"/>',
+  swirl: '<path d="M20 12a8 8 0 11-3-6.2"/><path d="M17 3v3.5h-3.5"/>',
+  download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  reset: '<path d="M4 12a8 8 0 103-6.2"/><path d="M7 2.5V6H3.5"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/>',
+  chart: '<path d="M4 4v16h16"/><path d="M7 16c3 0 4-1 5-4s2-6 6-6"/>',
+  check: '<path d="M5 12l5 5 9-10"/>',
+  eval: '<path d="M4 20h16M6 16V9M10 16V5M14 16v-6M18 16v-9"/>',
+  titration: '<path d="M10 2h3v9l-1 1v3h-1v-3l-1-1z"/><path d="M8 15h7l3 6H5z"/>',
+  redox: '<path d="M4 12h12M12 8l4 4-4 4"/><path d="M20 5v14"/>',
+  complex: '<circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',
+  spectro: '<rect x="3" y="8" width="18" height="10" rx="1"/><path d="M7 8V5h10v3M7 13h4"/><circle cx="16" cy="13" r="2"/>',
+  balance: '<path d="M12 4v16M7 20h10M4 8h16"/><path d="M4 8l-2 5h4zM20 8l-2 5h4z"/>',
+  tube: '<path d="M9 3h6M10 3v14a2 2 0 004 0V3"/><path d="M10 12h4"/>',
+};
+
+export function icon(name, size = 20) {
+  return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
+}

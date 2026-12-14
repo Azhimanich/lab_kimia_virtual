@@ -26,7 +26,7 @@ function sample(x, y, maskable) {
   for (const [cx, cy, r] of BUBBLES) if ((x - cx) ** 2 + (y - cy) ** 2 <= r * r) return [247, 182, 211];
   if (inPoly(x, y, LIQUID)) return [226, 69, 143];
   if (inPoly(x, y, FLASK)) return [234, 246, 249];
-  return [15, 95, 115];
+  return [58, 15, 99];
 }
 
 function render(size, maskable) {

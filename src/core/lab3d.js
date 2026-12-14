@@ -4,6 +4,18 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
+function gradientTexture() {
+  const c = document.createElement('canvas');
+  c.width = 4; c.height = 256;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, '#3a0f63'); gr.addColorStop(0.5, '#1d0833'); gr.addColorStop(1, '#000000');
+  g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 export class Lab3D {
@@ -18,7 +30,7 @@ export class Lab3D {
     container.appendChild(r.domElement);
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0xd8e2e8);
+    this.scene.background = gradientTexture();
     const pmrem = new THREE.PMREMGenerator(r);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
@@ -162,17 +174,22 @@ export class Lab3D {
       s.add(handle);
     }
 
-    // Tiled back wall
+    // Back wall: purple → black gradient with faint tile joints. Unlit, so the colours stay exact.
     const c = document.createElement('canvas');
-    c.width = c.height = 128;
+    c.width = 1024; c.height = 640;
     const g = c.getContext('2d');
-    g.fillStyle = '#c9d4db'; g.fillRect(0, 0, 128, 128);
-    g.fillStyle = '#eef3f6'; g.fillRect(2, 2, 124, 124);
+    // The camera sees roughly the band from 40% to 85% of the wall height, so the purple sits there.
+    const gr = g.createLinearGradient(0, 0, c.width * 0.15, c.height);
+    gr.addColorStop(0, '#12041f'); gr.addColorStop(0.38, '#4a1580'); gr.addColorStop(0.6, '#2a0b4a');
+    gr.addColorStop(0.85, '#0a0312'); gr.addColorStop(1, '#000000');
+    g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height);
+    g.strokeStyle = 'rgba(255,255,255,0.05)'; g.lineWidth = 2;
+    const step = (c.width * 15) / 400;
+    for (let x = 0; x <= c.width; x += step) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, c.height); g.stroke(); }
+    for (let y = 0; y <= c.height; y += step) { g.beginPath(); g.moveTo(0, y); g.lineTo(c.width, y); g.stroke(); }
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(400 / 15, 250 / 15);
-    const wall = new THREE.Mesh(new THREE.PlaneGeometry(400, 250), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4 }));
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(400, 250), new THREE.MeshBasicMaterial({ map: tex }));
     wall.position.set(0, 80, -40);
     wall.receiveShadow = true;
     s.add(wall);

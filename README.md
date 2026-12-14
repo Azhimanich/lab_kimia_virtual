@@ -1,4 +1,4 @@
-# Lab Kimia Analisis Virtual
+# LaVi — Lab Kimia Analisis Virtual
 
 Praktikum kimia analisis interaktif berbasis web (PWA) untuk **siswa SMK, mahasiswa, dan analis kimia**.
 Tersedia tampilan **2D** (ringan, bergaya simulasi edukasi) dan **3D** (Three.js, bisa diputar/di-zoom).

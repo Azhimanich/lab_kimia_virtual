@@ -47,8 +47,8 @@ export function createView2D(container, handlers) {
 
   const defs = el('defs', {}, svg);
   defs.innerHTML = `
-    <linearGradient id="v2wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef4f7"/><stop offset="1" stop-color="#dbe6ec"/></linearGradient>
-    <linearGradient id="v2bench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#47535c"/><stop offset="1" stop-color="#2d363d"/></linearGradient>
+    <linearGradient id="v2wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a0f63"/><stop offset=".5" stop-color="#1d0833"/><stop offset="1" stop-color="#050108"/></linearGradient>
+    <linearGradient id="v2bench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3447"/><stop offset="1" stop-color="#16121c"/></linearGradient>
     <linearGradient id="v2glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".35" stop-color="#ffffff" stop-opacity=".08"/><stop offset=".8" stop-color="#ffffff" stop-opacity=".02"/><stop offset="1" stop-color="#ffffff" stop-opacity=".35"/></linearGradient>
     <linearGradient id="v2rod" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d979f"/><stop offset=".5" stop-color="#e4e9ec"/><stop offset="1" stop-color="#8d979f"/></linearGradient>
     <clipPath id="v2lensClip"><circle r="${LENS_R}" cx="0" cy="0"/></clipPath>`;
@@ -56,7 +56,7 @@ export function createView2D(container, handlers) {
   // Room
   el('rect', { x: 0, y: 0, width: W, height: BENCH_Y, fill: 'url(#v2wall)' }, svg);
   el('rect', { x: 0, y: BENCH_Y, width: W, height: H - BENCH_Y, fill: 'url(#v2bench)' }, svg);
-  el('rect', { x: 0, y: BENCH_Y, width: W, height: 4, fill: '#5d6a73' }, svg);
+  el('rect', { x: 0, y: BENCH_Y, width: W, height: 4, fill: '#5b4f6e' }, svg);
 
   // Stand
   el('rect', { x: CX - 95, y: BENCH_Y - 10, width: 190, height: 10, rx: 3, fill: '#3b4852' }, svg);
@@ -101,12 +101,12 @@ export function createView2D(container, handlers) {
   el('title', {}, flaskG).textContent = 'Erlenmeyer — klik untuk menggoyang';
   const flaskInner = el('g', {}, flaskG);
   const flaskLiq = el('path', { d: '', fill: '#dfeefa', opacity: 0 }, flaskInner);
-  el('path', { d: flaskPath(), fill: 'url(#v2glass)', stroke: '#6f8c99', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, flaskInner);
+  el('path', { d: flaskPath(), fill: 'url(#v2glass)', stroke: '#a9b6c8', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, flaskInner);
   el('path', { d: `M${CX - 3.2 * SF},${fy(3)} L${CX - 1.5 * SF},${fy(9.2)}`, stroke: '#ffffff', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0.7 }, flaskInner);
   for (const [v, y] of [[50, heightForVolume(50)], [100, heightForVolume(100)], [150, heightForVolume(150)]]) {
     const r = innerRadius(y) * SF;
-    el('line', { x1: CX - r * 0.25, x2: CX + r * 0.25, y1: fy(y), y2: fy(y), stroke: '#7f97a3', 'stroke-width': 1 }, flaskInner);
-    el('text', { x: CX + r * 0.3, y: fy(y) + 3, class: 'tiny' }, flaskInner).textContent = v;
+    el('line', { x1: CX - r * 0.25, x2: CX + r * 0.25, y1: fy(y), y2: fy(y), stroke: '#cfc3e6', 'stroke-width': 1 }, flaskInner);
+    el('text', { x: CX + r * 0.3, y: fy(y) + 3, class: 'tiny onDark' }, flaskInner).textContent = v;
   }
   flaskG.addEventListener('click', handlers.swirl);
   flaskG.addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && handlers.swirl());
@@ -125,19 +125,19 @@ export function createView2D(container, handlers) {
   el('title', {}, tubeG).textContent = 'Buret — klik untuk memperbesar skala';
   el('path', {
     d: `M${CX - RB},${yB(BURET.yTop)} L${CX - RB},${yB(BURET.yTube)} L${CX - 4},${yB(BURET.yTube - 1)} L${CX - 4},${yB(4)} L${CX - 1.5},${yB(0)} L${CX + 1.5},${yB(0)} L${CX + 4},${yB(4)} L${CX + 4},${yB(BURET.yTube - 1)} L${CX + RB},${yB(BURET.yTube)} L${CX + RB},${yB(BURET.yTop)}`,
-    fill: 'url(#v2glass)', stroke: '#6f8c99', 'stroke-width': 1.8, 'stroke-linejoin': 'round',
+    fill: 'url(#v2glass)', stroke: '#a9b6c8', 'stroke-width': 1.8, 'stroke-linejoin': 'round',
   }, tubeG);
   for (let v = 0; v <= 50; v++) {
     const y = yB(buretLevelY(v));
     const major = v % 5 === 0;
-    el('line', { x1: CX - RB, x2: CX - RB + (major ? 10 : 5), y1: y, y2: y, stroke: '#1d2930', 'stroke-width': major ? 1.1 : 0.7 }, tubeG);
-    if (major && v % 10 === 0) el('text', { x: CX + RB + 4, y: y + 3, class: 'tiny' }, tubeG).textContent = v;
+    el('line', { x1: CX - RB, x2: CX - RB + (major ? 10 : 5), y1: y, y2: y, stroke: '#e6def5', 'stroke-width': major ? 1.1 : 0.7 }, tubeG);
+    if (major && v % 10 === 0) el('text', { x: CX + RB + 4, y: y + 3, class: 'tiny onDark' }, tubeG).textContent = v;
   }
   tubeG.addEventListener('click', () => handlers.focus('buret'));
 
   // Stopcock (clickable → open/close)
   const valveY = yB(5.5);
-  el('rect', { x: CX - 7, y: valveY - 6, width: 14, height: 12, rx: 4, fill: '#e9f2f6', stroke: '#6f8c99', 'stroke-width': 1.5 }, buretG);
+  el('rect', { x: CX - 7, y: valveY - 6, width: 14, height: 12, rx: 4, fill: '#e9f2f6', stroke: '#a9b6c8', 'stroke-width': 1.5 }, buretG);
   const valveG = el('g', { class: 'clickable', role: 'button', tabindex: 0 }, buretG);
   el('title', {}, valveG).textContent = 'Keran buret — klik untuk membuka/menutup';
   const handle = el('g', { transform: `translate(${CX},${valveY}) rotate(0)` }, valveG);
@@ -193,8 +193,8 @@ export function createView2D(container, handlers) {
       s += `<line x1="${-wall}" x2="${-wall + len}" y1="${y}" y2="${y}" stroke="#10181d" stroke-width="${i % 10 === 0 ? 2 : 1.3}"/>`;
       if (i % 10 === 0) s += `<text x="${wall + 6}" y="${y + 6}" class="lensNum">${i / 10}</text>`;
     }
-    s += `<line x1="${-wall}" x2="${-wall}" y1="${-LENS_R}" y2="${LENS_R}" stroke="#6f8c99" stroke-width="3"/>`;
-    s += `<line x1="${wall}" x2="${wall}" y1="${-LENS_R}" y2="${LENS_R}" stroke="#6f8c99" stroke-width="3"/>`;
+    s += `<line x1="${-wall}" x2="${-wall}" y1="${-LENS_R}" y2="${LENS_R}" stroke="#a9b6c8" stroke-width="3"/>`;
+    s += `<line x1="${wall}" x2="${wall}" y1="${-LENS_R}" y2="${LENS_R}" stroke="#a9b6c8" stroke-width="3"/>`;
     s += `<line x1="${-LENS_R}" x2="${LENS_R}" y1="0.5" y2="0.5" stroke="#e2458f" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/>`;
     lensContent.innerHTML = s;
   }
@@ -242,7 +242,7 @@ export function createView2D(container, handlers) {
     setStream(on) { state.stream = on; },
     setSwirl(on) { state.swirl = on; },
     emitDrop(onLand) {
-      const c = el('ellipse', { cx: CX, cy: TIP_Y + 3, rx: 3, ry: 4, fill: rgbStr(state.titrant.rgb), 'fill-opacity': Math.max(0.5, state.titrant.opacity), stroke: '#6f8c99', 'stroke-width': 0.6 }, dropLayer);
+      const c = el('ellipse', { cx: CX, cy: TIP_Y + 3, rx: 3, ry: 4, fill: rgbStr(state.titrant.rgb), 'fill-opacity': Math.max(0.5, state.titrant.opacity), stroke: '#a9b6c8', 'stroke-width': 0.6 }, dropLayer);
       drops.push({ c, y: TIP_Y + 3, v: 0, onLand });
     },
     focus(target) {

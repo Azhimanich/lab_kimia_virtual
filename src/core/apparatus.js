@@ -40,7 +40,7 @@ function buretScaleTexture(renderer, R, thetaLen, vMin, vMax) {
   const heightCm = (vMax - vMin) * BURET.cmPerMl;
   const sx = W / (R * thetaLen) / (Hc / heightCm); // horizontal stretch compensation for text
   const Y = v => ((v - vMin) / (vMax - vMin)) * Hc;
-  g.fillStyle = '#0f171c';
+  g.fillStyle = '#f3eeff';
   for (let i = 0; i <= 500; i++) {
     const y = Y(i / 10);
     const len = i % 10 === 0 ? W * 0.5 : i % 5 === 0 ? W * 0.32 : W * 0.2;

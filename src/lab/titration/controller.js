@@ -7,6 +7,7 @@ import { LEVELS } from '../../levels.js';
 import { Chart } from '../../ui/chart.js';
 import { h, $, $$, fmt, parseNum, esc, toast, modal } from '../../ui/dom.js';
 import { createView2D } from './view2d.js';
+import { icon } from '../../ui/icons.js';
 import { load, save, download } from '../store.js';
 
 const DROP_ML = 0.05;
@@ -216,7 +217,10 @@ export function mountTitration(root, { level, systemId, viewMode = '2d', onExit,
     S.dropTimer = mode === 'closed' ? 0 : FLOWS[mode].interval ?? 0;
     view?.setValve(mode);
     view?.setStream(mode === 'fast');
-    $$('[data-flow]', root).forEach(b => b.classList.toggle('on', b.dataset.flow === mode));
+    $$('[data-flow]', root).forEach(b => {
+      b.classList.toggle('on', b.dataset.flow === mode);
+      b.setAttribute('aria-pressed', String(b.dataset.flow === mode));
+    });
     refreshPanel();
   }
 
@@ -343,7 +347,7 @@ export function mountTitration(root, { level, systemId, viewMode = '2d', onExit,
     const over = t.VbTrue - t.Vend;
     if (over > 0.15) notes.push(`Titrasi <b>kelewatan</b> sekitar ${fmt(over)} mL: warna terlalu pekat. Mendekati titik akhir, tambahkan titran tetes demi tetes.`);
     else if (over < -0.1) notes.push(`Titrasi <b>dihentikan terlalu cepat</b> (kurang ±${fmt(-over)} mL). Pastikan warna bertahan ±30 detik setelah digoyang.`);
-    else notes.push('Titik akhir <b>tepat</b>. 👍');
+    else notes.push('Titik akhir <b>tepat</b>.');
     if (t.indId && Math.abs(t.indErr) > 1) notes.push(`Catatan: indikator ${INDICATORS[t.indId].name} kurang sesuai untuk titrasi ini (galat indikator ${fmt(t.indErr, 1)}%).`);
     return notes.join(' ');
   }
@@ -420,8 +424,8 @@ export function mountTitration(root, { level, systemId, viewMode = '2d', onExit,
       }
       html += '</div>';
     }
-    html += `<div class="row-btns"><button class="btn btn-sm btn-primary" data-act="evaluate">Evaluasi hasil</button>
-      <button class="btn btn-sm" data-act="csv">Unduh CSV</button><button class="btn btn-sm btn-ghost" data-act="reset">Mulai sesi baru</button></div>`;
+    html += `<div class="row-btns"><button class="btn btn-primary" data-act="evaluate">Evaluasi hasil</button>
+      <button class="btn" data-act="csv">Unduh CSV</button></div>`;
     tbl.innerHTML = html;
   }
 
@@ -468,7 +472,23 @@ export function mountTitration(root, { level, systemId, viewMode = '2d', onExit,
     });
   }
 
+  function showHelp() {
+    modal({
+      title: 'Bantuan',
+      body: `<table class="keys"><tbody>
+        <tr><td><kbd>Spasi</kbd></td><td>Tambah 1 tetes titran</td></tr>
+        <tr><td><kbd>0</kbd> <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>Keran: tutup, tetes, pelan, deras</td></tr>
+        <tr><td>tahan <kbd>G</kbd></td><td>Goyang erlenmeyer</td></tr>
+        <tr><td><kbd>B</kbd> / <kbd>V</kbd></td><td>Perbesar buret / tampilan umum</td></tr>
+      </tbody></table>
+      <p>Alat di meja bisa diklik langsung: botol titran untuk mengisi buret, botol sampel untuk memipet, botol indikator,
+      keran buret, dan erlenmeyer untuk menggoyang. Di tampilan 3D, seret untuk memutar dan gulir untuk zoom.</p>
+      <p class="muted">Data tersimpan di browser perangkat ini dan bisa diunduh sebagai CSV.</p>`,
+    });
+  }
+
   function exportCSV() {
+    if (!S.trials.length) return toast('Belum ada data untuk diunduh.', 'warn');
     const head = ['ulangan', 'v_awal_mL', 'v_akhir_mL', 'v_titran_mL', 'C_sampel_M', 'C_input_M', 'indikator'];
     const lines = [
       `# ${sys.title} — ${S.an.name} (${S.an.formula}); titran ${S.tit.formula} ${S.tit.conc} M; V sampel ${S.an.Va} mL; tingkat ${L.name}`,
@@ -520,7 +540,7 @@ export function mountTitration(root, { level, systemId, viewMode = '2d', onExit,
       fill: fillBuret, sample: pipetSample, indicator: addIndicator,
       start: () => askReading('start'), end: () => askReading('end'),
       drop1: singleDrop, half: halfDrop, swirl: handlers.swirl,
-      checkC: checkCalc, evaluate, csv: exportCSV, reset: () => resetSession(),
+      checkC: checkCalc, evaluate, csv: exportCSV, reset: () => resetSession(), help: showHelp,
     })[b.dataset.act]?.();
   });
 
@@ -646,40 +666,65 @@ export function mountTitration(root, { level, systemId, viewMode = '2d', onExit,
   };
 }
 
+const FLOW_ICON = { closed: 'closed', drop: 'drop', slow: 'slow', fast: 'fast' };
+const FLOW_KEY = { closed: '0', drop: '1', slow: '2', fast: '3' };
+
+function tool(attr, ic, label, title, extra = '') {
+  return `<button class="tool" ${attr} title="${esc(title)}" ${extra}>${icon(ic)}<span>${esc(label)}</span></button>`;
+}
+
 function layout(sys, L) {
+  const ind = sys.needsIndicator;
   return `
   <div class="exp">
-    <header class="topbar">
-      <button class="btn btn-ghost" data-back>← Menu</button>
-      <div class="tb-title"><b>${esc(sys.title)}</b><span class="badge">${esc(L.name)}</span></div>
-      <div class="seg" aria-label="Mode tampilan"><button data-mode="2d">2D</button><button data-mode="3d">3D</button></div>
-      <div class="seg" aria-label="Fokus kamera"><button data-cam="all" class="on">Umum</button><button data-cam="buret">Buret</button><button data-cam="flask">Labu</button></div>
+    <header class="tb-top">
+      <button class="tbtn" data-back title="Kembali ke daftar praktikum">${icon('back')}<span>Menu</span></button>
+      <span class="tb-sep"></span>
+      <div class="tb-title">${esc(sys.title)}<span class="tag">${esc(L.name)}</span></div>
+      <div class="tb-group" role="group" aria-label="Mode tampilan">
+        <button class="tbtn" data-mode="2d" title="Tampilan 2D">${icon('view2d')}<span>2D</span></button>
+        <button class="tbtn" data-mode="3d" title="Tampilan 3D">${icon('view3d')}<span>3D</span></button>
+      </div>
+      <span class="tb-sep"></span>
+      <div class="tb-group" role="group" aria-label="Fokus">
+        <button class="tbtn on" data-cam="all" title="Tampilan umum (V)">${icon('scene')}<span>Umum</span></button>
+        <button class="tbtn" data-cam="buret" title="Perbesar buret (B)">${icon('buret')}<span>Buret</span></button>
+        <button class="tbtn" data-cam="flask" title="Perbesar erlenmeyer">${icon('flask')}<span>Labu</span></button>
+      </div>
+      <span class="tb-sep"></span>
+      <button class="tbtn icon-only" data-act="csv" title="Unduh data (CSV)">${icon('download')}</button>
+      <button class="tbtn icon-only" data-act="reset" title="Mulai sesi baru">${icon('reset')}</button>
+      <button class="tbtn icon-only" data-act="help" title="Bantuan & pintasan">${icon('help')}</button>
     </header>
     <div class="exp-body">
+      <nav class="tb-left" aria-label="Alat praktikum">
+        ${tool('data-act="fill"', 'fill', 'Isi buret', 'Isi buret dengan titran')}
+        ${tool('data-act="sample"', 'pipette', 'Pipet', 'Pipet sampel ke erlenmeyer')}
+        ${ind ? tool('data-act="indicator"', 'indicator', 'Indikator', 'Tambahkan indikator') : ''}
+        <span class="tl-sep"></span>
+        ${Object.entries(FLOWS).map(([k, f]) => tool(`data-flow="${k}"`, FLOW_ICON[k], f.label, `Keran: ${f.label} (${FLOW_KEY[k]})`, k === 'closed' ? 'aria-pressed="true"' : '')).join('')}
+        <span class="tl-sep"></span>
+        ${tool('data-act="drop1"', 'one', '1 tetes', 'Tambah 1 tetes (Spasi)')}
+        ${tool('data-act="half" id="halfBtn"', 'half', '½ tetes', 'Tambah ½ tetes (dibilas ke dinding labu)')}
+        ${tool('data-act="swirl"', 'swirl', 'Goyang', 'Goyang erlenmeyer (tahan G)')}
+        <span class="tl-sep"></span>
+        ${L.autoRead ? '' : tool('data-act="start"', 'read', 'V awal', 'Baca dan catat volume awal buret')}
+        ${tool('data-act="end"', 'record', 'V akhir', 'Catat titik akhir (volume akhir buret)')}
+      </nav>
       <section class="stage">
         <div class="viewport"></div>
-        <div class="hud">
-          <div class="hud-item"><span>Titran keluar</span><b id="hudVol">—</b></div>
-          <div class="hud-item meter"><span>${esc(sys.signal.meter)}</span><b id="hudSig">—</b></div>
+        <div class="readout">
+          <div><span>Titran keluar</span><b id="hudVol">—</b></div>
+          <div class="meter"><span>${esc(sys.signal.meter)}</span><b id="hudSig">—</b></div>
         </div>
-        <div class="controlbar">
-          <div class="group"><span class="glabel">Keran</span>
-            ${Object.entries(FLOWS).map(([k, f]) => `<button data-flow="${k}" class="${k === 'closed' ? 'on' : ''}">${f.label}</button>`).join('')}
-          </div>
-          <div class="group">
-            <button data-act="drop1" title="Spasi">+1 tetes</button>
-            <button data-act="half" id="halfBtn">½ tetes</button>
-            <button data-act="swirl" title="Tahan G">Goyang</button>
-          </div>
-        </div>
+        <div class="statusbar" id="hint"></div>
       </section>
       <aside class="panel">
-        <details class="card" open><summary>Pengaturan</summary><div id="settings"></div></details>
-        <div class="card"><h3>Langkah kerja</h3><ol id="steps" class="steps"></ol><p id="hint" class="hint"></p></div>
-        <div class="card meter-card"><h3>Kurva titrasi</h3><canvas id="chart"></canvas></div>
-        <div class="card"><h3>Data pengamatan</h3><div id="data"></div></div>
-        <details class="card"><summary>Teori singkat</summary><div id="theory" class="theory"></div></details>
-        <p class="kbd muted">Pintasan: <kbd>Spasi</kbd> 1 tetes · <kbd>0</kbd>–<kbd>3</kbd> keran · tahan <kbd>G</kbd> goyang · <kbd>B</kbd> zoom buret · <kbd>V</kbd> tampilan umum</p>
+        <section class="psec"><header>Pengaturan</header><div class="psec-body" id="settings"></div></section>
+        <section class="psec"><header>Langkah kerja</header><div class="psec-body"><ol id="steps" class="steps"></ol></div></section>
+        <section class="psec meter-card"><header>Kurva titrasi</header><div class="psec-body"><canvas id="chart"></canvas></div></section>
+        <section class="psec"><header>Data pengamatan</header><div class="psec-body" id="data"></div></section>
+        <details class="psec"><summary>Teori singkat</summary><div class="psec-body theory" id="theory"></div></details>
       </aside>
     </div>
   </div>`;

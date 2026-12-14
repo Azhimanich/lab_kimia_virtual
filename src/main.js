@@ -4,14 +4,25 @@ import { SYSTEMS } from './chem/titration.js';
 import { mountTitration } from './lab/titration/controller.js';
 import { load, save } from './lab/store.js';
 import { esc } from './ui/dom.js';
+import { icon } from './ui/icons.js';
 
-const MODULES = [
-  { id: 'asam-basa', kind: 'titrasi', icon: '⚗️', desc: 'Kadar HCl, asam asetat (cuka), NaOH, dan amonia. Pilih indikator yang tepat dan lihat akibatnya.', tags: ['Volumetri', 'pH', 'Indikator'] },
-  { id: 'redoks', kind: 'titrasi', icon: '🟣', desc: 'Kadar Fe²⁺ dengan KMnO₄ sebagai autoindikator, dengan kurva potensial redoks.', tags: ['Volumetri', 'Redoks'] },
-  { id: 'kompleksometri', kind: 'titrasi', icon: '💧', desc: 'Kesadahan total air dengan EDTA dan indikator EBT pada pH 10.', tags: ['Volumetri', 'EDTA'] },
-  { id: 'uvvis', title: 'Spektrofotometri UV-Vis', icon: '🌈', desc: 'Kurva kalibrasi, hukum Lambert-Beer, dan penentuan kadar sampel.', tags: ['Instrumen'], soon: true },
-  { id: 'gravimetri', title: 'Gravimetri', icon: '⚖️', desc: 'Pengendapan, penyaringan, pemijaran, dan penimbangan sampai bobot tetap.', tags: ['Gravimetri'], soon: true },
-  { id: 'kualitatif', title: 'Analisis Kualitatif', icon: '🧪', desc: 'Uji kation dan anion dengan pereaksi spesifik.', tags: ['Kualitatif'], soon: true },
+const GROUPS = [
+  {
+    name: 'Volumetri',
+    items: [
+      { id: 'asam-basa', kind: 'titrasi', icon: 'titration', method: 'Alkalimetri / asidimetri', desc: 'HCl, asam asetat, NaOH, NH₃ · 4 indikator' },
+      { id: 'redoks', kind: 'titrasi', icon: 'redox', method: 'Permanganometri', desc: 'Fe²⁺ dengan KMnO₄ (autoindikator)' },
+      { id: 'kompleksometri', kind: 'titrasi', icon: 'complex', method: 'Kompleksometri', desc: 'Kesadahan total, EDTA–EBT, pH 10' },
+    ],
+  },
+  {
+    name: 'Instrumen & lainnya',
+    items: [
+      { id: 'uvvis', title: 'Spektrofotometri UV-Vis', icon: 'spectro', method: 'Spektrofotometri', desc: 'Kurva kalibrasi, hukum Lambert-Beer', soon: true },
+      { id: 'gravimetri', title: 'Gravimetri', icon: 'balance', method: 'Gravimetri', desc: 'Pengendapan, pemijaran, bobot tetap', soon: true },
+      { id: 'kualitatif', title: 'Analisis Kualitatif', icon: 'tube', method: 'Kualitatif', desc: 'Uji kation dan anion', soon: true },
+    ],
+  },
 ];
 
 const app = document.getElementById('app');
@@ -21,57 +32,54 @@ let viewMode = load('viewMode', '2d');
 
 function renderHome() {
   app.innerHTML = `
-  <div class="home">
-    <header class="hero">
-      <img src="./icons/icon.svg" alt="" class="logo">
-      <div><h1>Lab Kimia Analisis Virtual</h1>
-      <p>Praktikum kimia analisis interaktif. Bisa dipasang di HP atau laptop dan tetap jalan tanpa internet.</p></div>
+  <div class="shell">
+    <header class="tb-top">
+      <img src="./icons/icon.svg" alt="" class="brand-logo">
+      <div class="tb-title"><span class="brand">LaVi</span><span class="brand-sub">Lab Kimia Analisis Virtual</span></div>
+      <div class="tb-group" role="group" aria-label="Mode tampilan">
+        <button class="tbtn" data-m="2d" title="Tampilan 2D: ringan, untuk semua perangkat">${icon('view2d')}<span>2D</span></button>
+        <button class="tbtn" data-m="3d" title="Tampilan 3D: bisa diputar dan di-zoom">${icon('view3d')}<span>3D</span></button>
+      </div>
     </header>
-
-    <section>
-      <h2>1. Pilih tingkat</h2>
-      <div class="levels">
-        ${Object.values(LEVELS).map(l => `
-          <label class="level ${l.id === level ? 'on' : ''}"><input type="radio" name="level" value="${l.id}" ${l.id === level ? 'checked' : ''}>
-            <b>${esc(l.name)}</b><span>${esc(l.blurb)}</span></label>`).join('')}
-      </div>
-    </section>
-
-    <section>
-      <h2>2. Pilih tampilan</h2>
-      <div class="seg big" id="modeSeg">
-        <button data-m="2d" class="${viewMode === '2d' ? 'on' : ''}"><b>2D</b><span>Ringan, cocok untuk semua HP</span></button>
-        <button data-m="3d" class="${viewMode === '3d' ? 'on' : ''}"><b>3D</b><span>Bisa diputar dan di-zoom, butuh perangkat lebih kuat</span></button>
-      </div>
-    </section>
-
-    <section>
-      <h2>3. Pilih praktikum</h2>
-      <div class="modules">
-        ${MODULES.map(m => {
-          const title = m.title || SYSTEMS[m.id].title;
-          return `<article class="module ${m.soon ? 'soon' : ''}">
-            <div class="m-icon" aria-hidden="true">${m.icon}</div>
-            <h3>${esc(title)}</h3><p>${esc(m.desc)}</p>
-            <div class="tags">${m.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
-            ${m.soon ? '<span class="btn btn-disabled">Segera hadir</span>' : `<a class="btn btn-primary" href="#/${m.kind}/${m.id}">Mulai praktikum</a>`}
-          </article>`;
-        }).join('')}
-      </div>
-    </section>
-    <footer class="foot muted">Data praktikum tersimpan hanya di perangkat ini (penyimpanan browser). Tidak ada data yang dikirim ke server.</footer>
+    <div class="home-body">
+      <aside class="home-side">
+        <section class="psec"><header>Tingkat pengguna</header>
+          <div class="psec-body radios">
+            ${Object.values(LEVELS).map(l => `
+              <label class="radio"><input type="radio" name="level" value="${l.id}" ${l.id === level ? 'checked' : ''}>
+                <span><b>${esc(l.name)}</b><small>${esc(l.blurb)}</small></span></label>`).join('')}
+          </div>
+        </section>
+        <section class="psec"><header>Penyimpanan</header>
+          <div class="psec-body small muted">Data praktikum disimpan di browser perangkat ini dan tidak dikirim ke server.
+          Unduh CSV dari dalam praktikum untuk arsip.</div>
+        </section>
+      </aside>
+      <main class="home-main">
+        <div class="home-hero"><h1>LaVi</h1><p>Lab Kimia Analisis Virtual: praktikum titrasi dan analisis kimia untuk SMK, mahasiswa, dan analis.</p></div>
+        <table class="mod-table">
+          <thead><tr><th></th><th>Praktikum</th><th>Metode</th><th>Cakupan</th><th></th></tr></thead>
+          ${GROUPS.map(g => `
+            <tbody>
+              <tr class="grp"><td colspan="5">${esc(g.name)}</td></tr>
+              ${g.items.map(m => `
+                <tr class="${m.soon ? 'soon' : ''}">
+                  <td class="ic">${icon(m.icon)}</td>
+                  <td class="nm">${esc(m.title || SYSTEMS[m.id].title)}</td>
+                  <td>${esc(m.method)}</td>
+                  <td class="muted">${esc(m.desc)}</td>
+                  <td class="go">${m.soon ? '<span class="muted">Dalam pengembangan</span>' : `<a class="btn btn-primary" href="#/${m.kind}/${m.id}">Buka</a>`}</td>
+                </tr>`).join('')}
+            </tbody>`).join('')}
+        </table>
+      </main>
+    </div>
   </div>`;
 
-  app.querySelectorAll('input[name=level]').forEach(r => (r.onchange = () => {
-    level = r.value;
-    save('level', level);
-    app.querySelectorAll('.level').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
-  }));
-  app.querySelectorAll('#modeSeg button').forEach(b => (b.onclick = () => {
-    viewMode = b.dataset.m;
-    save('viewMode', viewMode);
-    app.querySelectorAll('#modeSeg button').forEach(x => x.classList.toggle('on', x === b));
-  }));
+  const markMode = () => app.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === viewMode));
+  markMode();
+  app.querySelectorAll('input[name=level]').forEach(r => (r.onchange = () => { level = r.value; save('level', level); }));
+  app.querySelectorAll('[data-m]').forEach(b => (b.onclick = () => { viewMode = b.dataset.m; save('viewMode', viewMode); markMode(); }));
 }
 
 function route() {
