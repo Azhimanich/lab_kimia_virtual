@@ -58,7 +58,7 @@ export function mountTitration(root, { level, systemId, viewMode = '2d', onExit,
     persist();
   }
   function persist() {
-    save(storeKey, { anId: S.an.id, C: S.C, indId: S.indId, trials: S.trials });
+    save(storeKey, { anId: S.an.id, C: S.C, indId: S.indId, trials: S.trials, updated: Date.now() });
   }
 
   newSession(saved?.anId ?? sys.analytes[0].id, saved);
@@ -122,7 +122,7 @@ export function mountTitration(root, { level, systemId, viewMode = '2d', onExit,
     view.setLabels({
       titrant: [`${S.tit.formula}`, `${fmt(S.tit.conc, 4)} M`],
       titrantColor: titLook.rgb,
-      sample: [`Sampel ${S.an.formula}`, `? M`],
+      sample: ['Sampel', `${S.an.formula} · ? M`],
       indicator: ind ? (sys.indicatorLabel ? 'Buffer+EBT' : ind.name.match(/\((.+)\)/)?.[1] || ind.name) : null,
       indicatorColor: ind ? ind.acidT.map((c, i) => Math.min(c, ind.baseT[i]) * 0.9) : null,
     });

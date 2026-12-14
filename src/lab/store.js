@@ -19,6 +19,18 @@ export function save(key, value) {
   }
 }
 
+/** All saved entries whose key starts with `prefix`, as [key, value] pairs. */
+export function entries(prefix) {
+  const out = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k?.startsWith(NS + prefix)) out.push([k.slice(NS.length), JSON.parse(localStorage.getItem(k))]);
+    }
+  } catch { /* ignore */ }
+  return out;
+}
+
 export function remove(key) {
   try { localStorage.removeItem(NS + key); } catch { /* ignore */ }
 }
