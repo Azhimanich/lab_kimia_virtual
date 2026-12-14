@@ -1,3 +1,7 @@
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/inter/latin-700.css';
 import './style.css';
 import { LEVELS } from './levels.js';
 import { SYSTEMS } from './chem/titration.js';
@@ -30,6 +34,34 @@ let current = null;
 let level = load('level', 'smk');
 let viewMode = load('viewMode', '2d');
 
+// Decorative titration illustration for the home header.
+function heroArt() {
+  const ticks = Array.from({ length: 21 }, (_, i) => {
+    const y = 34 + i * 7.2, major = i % 5 === 0;
+    return `<line x1="111" x2="${major ? 121 : 116}" y1="${y}" y2="${y}" stroke="#e9ddff" stroke-width="${major ? 1.2 : 0.7}" opacity=".8"/>`;
+  }).join('');
+  return `<svg class="hero-art" viewBox="0 0 240 260" aria-hidden="true">
+    <defs>
+      <radialGradient id="hGlow" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#a77ee6" stop-opacity=".55"/><stop offset="1" stop-color="#a77ee6" stop-opacity="0"/></radialGradient>
+      <linearGradient id="hGlass" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".4" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity=".3"/></linearGradient>
+      <linearGradient id="hLiq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f06aa8"/><stop offset="1" stop-color="#c22a73"/></linearGradient>
+    </defs>
+    <circle cx="120" cy="150" r="118" fill="url(#hGlow)"/>
+    <rect x="58" y="20" width="5" height="222" rx="2" fill="#8f86a3"/>
+    <rect x="44" y="238" width="150" height="8" rx="3" fill="#2b2338"/>
+    <rect x="60" y="40" width="44" height="4" rx="2" fill="#8f86a3"/><rect x="60" y="150" width="44" height="4" rx="2" fill="#8f86a3"/>
+    <rect x="103" y="14" width="18" height="160" rx="3" fill="url(#hGlass)" stroke="#d8c8f5" stroke-width="1.2"/>
+    <rect x="105" y="62" width="14" height="111" fill="#efe6ff" opacity=".35"/>
+    ${ticks}
+    <path d="M108 174h8l-2 16h-4z" fill="url(#hGlass)" stroke="#d8c8f5" stroke-width="1"/>
+    <rect x="100" y="178" width="24" height="5" rx="2.5" fill="#8b5cf6"/>
+    <ellipse cx="112" cy="201" rx="2.4" ry="3.2" fill="#f7b6d3"/>
+    <path d="M100 196h24v12l30 30H70l30-30z" fill="url(#hGlass)" stroke="#d8c8f5" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M80 228h64l8 8H72z" fill="url(#hLiq)"/>
+    <circle cx="102" cy="231" r="2" fill="#ffd0e6"/><circle cx="120" cy="233" r="1.4" fill="#ffd0e6"/>
+  </svg>`;
+}
+
 function renderHome() {
   app.innerHTML = `
   <div class="shell">
@@ -56,7 +88,21 @@ function renderHome() {
         </section>
       </aside>
       <main class="home-main">
-        <div class="home-hero"><h1>LaVi</h1><p>Lab Kimia Analisis Virtual: praktikum titrasi dan analisis kimia untuk SMK, mahasiswa, dan analis.</p></div>
+        <div class="home-hero">
+          <div class="hero-text">
+            <span class="eyebrow">Lab Kimia Analisis Virtual</span>
+            <h1>LaVi</h1>
+            <p>Praktikum titrasi dengan buret, indikator, dan perhitungan kesetimbangan yang sungguhan.
+            Untuk siswa SMK, mahasiswa, dan analis kimia, di laptop maupun HP, bahkan tanpa internet.</p>
+            <ul class="facts">
+              <li><b>3</b><span>praktikum volumetri</span></li>
+              <li><b>3</b><span>tingkat pengguna</span></li>
+              <li><b>2D·3D</b><span>tampilan</span></li>
+              <li><b>Offline</b><span>bisa diinstal</span></li>
+            </ul>
+          </div>
+          ${heroArt()}
+        </div>
         <table class="mod-table">
           <thead><tr><th></th><th>Praktikum</th><th>Metode</th><th>Cakupan</th><th></th></tr></thead>
           ${GROUPS.map(g => `

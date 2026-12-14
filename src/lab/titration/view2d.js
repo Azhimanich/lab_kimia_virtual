@@ -51,12 +51,24 @@ export function createView2D(container, handlers) {
     <linearGradient id="v2bench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3447"/><stop offset="1" stop-color="#16121c"/></linearGradient>
     <linearGradient id="v2glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".35" stop-color="#ffffff" stop-opacity=".08"/><stop offset=".8" stop-color="#ffffff" stop-opacity=".02"/><stop offset="1" stop-color="#ffffff" stop-opacity=".35"/></linearGradient>
     <linearGradient id="v2rod" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d979f"/><stop offset=".5" stop-color="#e4e9ec"/><stop offset="1" stop-color="#8d979f"/></linearGradient>
-    <clipPath id="v2lensClip"><circle r="${LENS_R}" cx="0" cy="0"/></clipPath>`;
+    <clipPath id="v2lensClip"><circle r="${LENS_R}" cx="0" cy="0"/></clipPath>
+    <radialGradient id="v2glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".38"/><stop offset=".55" stop-color="#6b2fb3" stop-opacity=".12"/><stop offset="1" stop-color="#6b2fb3" stop-opacity="0"/></radialGradient>
+    <radialGradient id="v2shadow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="v2reflect" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b48cf0" stop-opacity=".18"/><stop offset="1" stop-color="#b48cf0" stop-opacity="0"/></linearGradient>
+    <filter id="v2soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>`;
 
-  // Room
+  // Room: purple–black wall, soft light pool behind the apparatus, polished bench
   el('rect', { x: 0, y: 0, width: W, height: BENCH_Y, fill: 'url(#v2wall)' }, svg);
+  el('ellipse', { cx: CX + 140, cy: 360, rx: 520, ry: 380, fill: 'url(#v2glow)' }, svg);
+  for (let y = 120; y < BENCH_Y; y += 120) el('line', { x1: 0, x2: W, y1: y, y2: y, stroke: '#ffffff', 'stroke-opacity': 0.035 }, svg);
+  for (let x = 60; x < W; x += 120) el('line', { x1: x, x2: x, y1: 0, y2: BENCH_Y, stroke: '#ffffff', 'stroke-opacity': 0.035 }, svg);
   el('rect', { x: 0, y: BENCH_Y, width: W, height: H - BENCH_Y, fill: 'url(#v2bench)' }, svg);
-  el('rect', { x: 0, y: BENCH_Y, width: W, height: 4, fill: '#5b4f6e' }, svg);
+  el('rect', { x: 0, y: BENCH_Y + 4, width: W, height: 40, fill: 'url(#v2reflect)' }, svg);
+  el('rect', { x: 0, y: BENCH_Y, width: W, height: 3, fill: '#8a77a8' }, svg);
+  // contact shadows
+  for (const [cx, rx] of [[CX, 110], [600, 30], [720, 52], [845, 46]]) {
+    el('ellipse', { cx, cy: BENCH_Y + 1, rx, ry: 6, fill: 'url(#v2shadow)' }, svg);
+  }
 
   // Stand
   el('rect', { x: CX - 95, y: BENCH_Y - 10, width: 190, height: 10, rx: 3, fill: '#3b4852' }, svg);
@@ -149,13 +161,13 @@ export function createView2D(container, handlers) {
 
   // Magnifier lens following the meniscus
   const lensG = el('g', { class: 'lens' }, svg);
-  const lensLine = el('line', { stroke: '#0f5f73', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, lensG);
-  const lensRing = el('circle', { r: RB + 5, fill: 'none', stroke: '#0f5f73', 'stroke-width': 1.5 }, lensG);
+  const lensLine = el('line', { stroke: '#8b5cf6', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, lensG);
+  const lensRing = el('circle', { r: RB + 5, fill: 'none', stroke: '#8b5cf6', 'stroke-width': 1.5 }, lensG);
   const lensBody = el('g', {}, lensG);
   el('circle', { r: LENS_R, fill: '#fbfdfe' }, lensBody);
   const lensContent = el('g', { 'clip-path': 'url(#v2lensClip)' }, lensBody);
-  el('circle', { r: LENS_R, fill: 'none', stroke: '#0f5f73', 'stroke-width': 5 }, lensBody);
-  el('rect', { x: -30, y: LENS_R + 8, width: 60, height: 18, rx: 9, fill: '#0f5f73' }, lensBody);
+  el('circle', { r: LENS_R, fill: 'none', stroke: '#8b5cf6', 'stroke-width': 5 }, lensBody);
+  el('rect', { x: -30, y: LENS_R + 8, width: 60, height: 18, rx: 9, fill: '#6b2fb3' }, lensBody);
   el('text', { x: 0, y: LENS_R + 21, class: 'lensTag', 'text-anchor': 'middle' }, lensBody).textContent = 'Lup ×12';
 
   let state = {

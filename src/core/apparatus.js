@@ -216,7 +216,7 @@ function labelTexture(lines, w, h, renderer) {
   c.height = Math.round((512 * h) / w);
   const g = c.getContext('2d');
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
-  g.strokeStyle = '#0f5f73'; g.lineWidth = 10; g.strokeRect(10, 10, c.width - 20, c.height - 20);
+  g.strokeStyle = '#6b2fb3'; g.lineWidth = 10; g.strokeRect(10, 10, c.width - 20, c.height - 20);
   g.fillStyle = '#13232b'; g.textAlign = 'center'; g.textBaseline = 'middle';
   const n = lines.length;
   lines.forEach((t, i) => {

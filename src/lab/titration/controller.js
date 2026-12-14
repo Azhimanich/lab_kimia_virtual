@@ -637,7 +637,7 @@ export function mountTitration(root, { level, systemId, viewMode = '2d', onExit,
       const ep = indicatorEndpoint(sys, S.an, sys.needsIndicator ? S.indId : null, S.C, S.tit.conc);
       xMax = Math.min(50, Math.max(xMax, Math.ceil((ep.Veq * 1.5) / 5) * 5));
       series.push({ points: theoreticalCurve(sys, S.an, S.C, S.tit.conc, xMax), color: '#b9c6cd', width: 2, dash: [5, 4] });
-      vlines.push({ x: ep.Veq, color: '#0f5f73', label: 'TE' });
+      vlines.push({ x: ep.Veq, color: '#6b2fb3', label: 'TE' });
       if (sys.needsIndicator && Math.abs(ep.V - ep.Veq) > 0.05) vlines.push({ x: ep.V, color: '#e2458f', label: 'TA' });
     }
     if (s) series.push({ points: s.curve, color: '#e2458f', width: 2.4, dot: true });

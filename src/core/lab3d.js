@@ -154,19 +154,23 @@ export class Lab3D {
     Object.assign(sun.shadow.camera, { left: -80, right: 80, top: 80, bottom: -40, near: 1, far: 300 });
     sun.shadow.bias = -0.0005;
     this.scene.add(sun);
+    // purple rim light from behind-left, for depth against the dark wall
+    const rim = new THREE.PointLight(0xa77ee6, 2.2, 260, 1.2);
+    rim.position.set(-50, 70, -20);
+    this.scene.add(rim);
   }
 
   _addRoom() {
     const s = this.scene;
-    const top = new THREE.Mesh(new THREE.BoxGeometry(220, 3, 70), new THREE.MeshStandardMaterial({ color: 0x2b3238, roughness: 0.55 }));
+    const top = new THREE.Mesh(new THREE.BoxGeometry(220, 3, 70), new THREE.MeshStandardMaterial({ color: 0x1c1624, roughness: 0.45, envMapIntensity: 0.2 }));
     top.position.set(0, -1.5, -5);
     top.receiveShadow = true;
     s.add(top);
-    const cab = new THREE.Mesh(new THREE.BoxGeometry(216, 80, 64), new THREE.MeshStandardMaterial({ color: 0xcfd7dd, roughness: 0.7 }));
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(216, 80, 64), new THREE.MeshStandardMaterial({ color: 0x2e2640, roughness: 0.7 }));
     cab.position.set(0, -43, -6);
     s.add(cab);
     for (let x = -90; x <= 90; x += 45) {
-      const seam = new THREE.Mesh(new THREE.BoxGeometry(0.4, 76, 0.4), new THREE.MeshStandardMaterial({ color: 0x9aa6ae }));
+      const seam = new THREE.Mesh(new THREE.BoxGeometry(0.4, 76, 0.4), new THREE.MeshStandardMaterial({ color: 0x4a3f5c }));
       seam.position.set(x, -43, 26.2);
       s.add(seam);
       const handle = new THREE.Mesh(new THREE.BoxGeometry(8, 1, 1), new THREE.MeshStandardMaterial({ color: 0x7b878f, metalness: 0.7, roughness: 0.3 }));
@@ -193,7 +197,7 @@ export class Lab3D {
     wall.position.set(0, 80, -40);
     wall.receiveShadow = true;
     s.add(wall);
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: 0x9aa5ad }));
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: 0x120c18 }));
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -83;
     s.add(floor);
